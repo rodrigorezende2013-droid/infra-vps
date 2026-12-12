@@ -1,0 +1,88 @@
+services:
+  caddy:
+    image: caddy:2-alpine
+    container_name: caddy
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ../projetos/dev:/var/www/dev:ro
+      - ../projetos/prod:/var/www/prod:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - proxy_net
+
+  php-dev:
+    build: ./php
+    image: stack-php:8.5
+    container_name: php-dev
+    restart: unless-stopped
+    volumes:
+      - ../projetos/dev:/var/www/dev
+      - ./php/dev.ini:/usr/local/etc/php/conf.d/custom.ini:ro
+    networks:
+      - proxy_net
+
+  php-prod:
+    image: stack-php:8.5
+    container_name: php-prod
+    restart: unless-stopped
+    depends_on:
+      - php-dev
+    volumes:
+      - ../projetos/prod:/var/www/prod
+      - ./php/prod.ini:/usr/local/etc/php/conf.d/custom.ini:ro
+    networks:
+      - proxy_net
+
+  mysql:
+    image: mysql:8.4
+    container_name: mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      TZ: ${TZ}
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./mysql/my.cnf:/etc/mysql/conf.d/custom.cnf:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - proxy_net
+
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:latest
+    container_name: n8n
+    restart: unless-stopped
+    environment:
+      N8N_HOST: n8n.${BASE_DOMAIN}
+      N8N_PORT: 5678
+      N8N_PROTOCOL: https
+      WEBHOOK_URL: https://n8n.${BASE_DOMAIN}/
+      GENERIC_TIMEZONE: ${TZ}
+      TZ: ${TZ}
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY}
+    volumes:
+      - ./n8n:/home/node/.n8n
+    networks:
+      - proxy_net
+
+volumes:
+  caddy_data:
+  caddy_config:
+  mysql_data:
+
+networks:
+  proxy_net:
+    name: proxy_net

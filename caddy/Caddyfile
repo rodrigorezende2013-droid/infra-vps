@@ -1,0 +1,17 @@
+dev.{$BASE_DOMAIN} {
+    root * /var/www/dev/public
+    encode zstd gzip
+    php_fastcgi php-dev:9000
+    file_server
+}
+
+app.{$BASE_DOMAIN} {
+    root * /var/www/prod/public
+    encode zstd gzip
+    php_fastcgi php-prod:9000
+    file_server
+}
+
+n8n.{$BASE_DOMAIN} {
+    reverse_proxy n8n:5678
+}

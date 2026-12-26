@@ -54,6 +54,7 @@ services:
       - ../projetos/prod:/var/www/prod
       - ../projetos/base-sistema:/var/www/base-sistema
       - ./php/prod.ini:/usr/local/etc/php/conf.d/custom.ini:ro
+      - ./php/zz-pool.conf:/usr/local/etc/php-fpm.d/zz-pool.conf:ro
     networks:
       - proxy_net
 

@@ -17,6 +17,7 @@ stage.{$BASE_DOMAIN} {
 app.{$BASE_DOMAIN} {
     root * /var/www/prod/financeiro3/public
     encode zstd gzip
+    header Strict-Transport-Security "max-age=31536000; includeSubDomains"
     php_fastcgi php-prod:9000
     file_server
 }
@@ -57,6 +58,7 @@ agee-stage.34.24.146.0.nip.io {
 agee.34.24.146.0.nip.io {
     root * /var/www/prod/agee/public
     encode gzip
+    header Strict-Transport-Security "max-age=31536000; includeSubDomains"
     php_fastcgi php-prod:9000
     file_server
 }

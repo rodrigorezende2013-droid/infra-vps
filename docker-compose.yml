@@ -11,7 +11,9 @@ services:
     volumes:
       - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
       - ../projetos/dev:/var/www/dev:ro
+      - ../projetos/stage:/var/www/stage:ro
       - ../projetos/prod:/var/www/prod:ro
+      - ../projetos/base-sistema:/var/www/base-sistema:ro
       - caddy_data:/data
       - caddy_config:/config
     networks:
@@ -25,6 +27,20 @@ services:
     volumes:
       - ../projetos/dev:/var/www/dev
       - ./php/dev.ini:/usr/local/etc/php/conf.d/custom.ini:ro
+      - ./php/zz-pool.conf:/usr/local/etc/php-fpm.d/zz-pool.conf:ro
+    networks:
+      - proxy_net
+
+  php-stage:
+    image: stack-php:8.5
+    container_name: php-stage
+    restart: unless-stopped
+    depends_on:
+      - php-dev
+    volumes:
+      - ../projetos/stage:/var/www/stage
+      - ./php/stage.ini:/usr/local/etc/php/conf.d/custom.ini:ro
+      - ./php/zz-pool.conf:/usr/local/etc/php-fpm.d/zz-pool.conf:ro
     networks:
       - proxy_net
 
@@ -36,6 +52,7 @@ services:
       - php-dev
     volumes:
       - ../projetos/prod:/var/www/prod
+      - ../projetos/base-sistema:/var/www/base-sistema
       - ./php/prod.ini:/usr/local/etc/php/conf.d/custom.ini:ro
     networks:
       - proxy_net
@@ -75,6 +92,20 @@ services:
       N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY}
     volumes:
       - ./n8n:/home/node/.n8n
+    networks:
+      - proxy_net
+
+  waha:
+    image: devlikeapro/waha:latest
+    container_name: waha
+    restart: unless-stopped
+    environment:
+      WHATSAPP_DEFAULT_ENGINE: NOWEB
+      WAHA_API_KEY: ${WAHA_API_KEY}
+      WHATSAPP_RESTART_ALL_SESSIONS: "true"
+      TZ: ${TZ}
+    volumes:
+      - ./waha:/app/.sessions
     networks:
       - proxy_net
 

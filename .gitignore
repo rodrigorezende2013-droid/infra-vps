@@ -2,3 +2,5 @@
 backups/
 n8n/
 openclaw/
+waha/
+*.bak_*

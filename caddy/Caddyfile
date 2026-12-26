@@ -1,12 +1,21 @@
 dev.{$BASE_DOMAIN} {
-    root * /var/www/dev/public
+    root * /var/www/dev/financeiro3/public
     encode zstd gzip
+    header Strict-Transport-Security "max-age=31536000; includeSubDomains"
     php_fastcgi php-dev:9000
     file_server
 }
 
+stage.{$BASE_DOMAIN} {
+    root * /var/www/stage/financeiro3/public
+    encode zstd gzip
+    header Strict-Transport-Security "max-age=31536000; includeSubDomains"
+    php_fastcgi php-stage:9000
+    file_server
+}
+
 app.{$BASE_DOMAIN} {
-    root * /var/www/prod/public
+    root * /var/www/prod/financeiro3/public
     encode zstd gzip
     php_fastcgi php-prod:9000
     file_server
@@ -14,4 +23,40 @@ app.{$BASE_DOMAIN} {
 
 n8n.{$BASE_DOMAIN} {
     reverse_proxy n8n:5678
+}
+
+financeiro3.store, www.financeiro3.store {
+	root * /var/www/prod/financeiro3/public
+	encode zstd gzip
+	php_fastcgi php-prod:9000
+	file_server
+}
+
+base.{$BASE_DOMAIN} {
+    root * /var/www/base-sistema/public
+    encode zstd gzip
+    php_fastcgi php-prod:9000
+    file_server
+}
+agee-dev.34.24.146.0.nip.io {
+    root * /var/www/dev/agee/public
+    encode gzip
+    header Strict-Transport-Security "max-age=31536000; includeSubDomains"
+    php_fastcgi php-dev:9000
+    file_server
+}
+
+agee-stage.34.24.146.0.nip.io {
+    root * /var/www/stage/agee/public
+    encode gzip
+    header Strict-Transport-Security "max-age=31536000; includeSubDomains"
+    php_fastcgi php-stage:9000
+    file_server
+}
+
+agee.34.24.146.0.nip.io {
+    root * /var/www/prod/agee/public
+    encode gzip
+    php_fastcgi php-prod:9000
+    file_server
 }
